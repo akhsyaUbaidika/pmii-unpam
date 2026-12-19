@@ -1,0 +1,54 @@
+import Link from "next/link";
+import Navbar from "./Navbar";
+import TopLoader from "./TopLoader";
+
+export default function AdminFrame({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+        <TopLoader />
+
+        <Navbar />
+
+        <div className="pt-24">
+          {children}
+        </div>
+
+        <footer className="bg-gray-900 text-gray-200 py-12 mt-20">
+          <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-10">
+
+            <div>
+              <h4 className="text-xl font-bold">PMII UNPAM</h4>
+              <p className="mt-3 text-sm text-gray-400">
+                Komisariat Universitas Pamulang — Rumah kader pergerakan.
+              </p>
+            </div>
+
+            <div>
+              <h5 className="font-semibold mb-3">Menu</h5>
+              <ul className="space-y-2 text-sm text-gray-400">
+                <li><Link prefetch={false} href="/">Beranda</Link></li>
+                <li><Link prefetch={false} href="/profil/sejarah">Sejarah</Link></li>
+                <li><Link prefetch={false} href="/profil/struktur">Struktur</Link></li>
+                <li><Link prefetch={false} href="/artikel">Artikel</Link></li>
+                <li><Link prefetch={false} href="/dokumentasi">Dokumentasi</Link></li>
+                <li><Link prefetch={false} href="/pengajuan-sk">Pengajuan SK Rayon</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 className="font-semibold mb-3">Kontak</h5>
+              <p className="text-sm text-gray-400">
+                Email: pmiiunpam@gmail.com <br />
+                WhatsApp: +62 xxxx xxxx
+              </p>
+            </div>
+
+          </div>
+
+          <p className="text-center text-gray-500 text-sm mt-10">
+            © 2026 PMII Komisariat Universitas Pamulang
+          </p>
+        </footer>
+    </>
+  );
+}

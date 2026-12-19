@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import ImageUploader from "@/components/admin/ImageUploader";
 
 export default function CreateDocumentationPage() {
@@ -115,7 +116,13 @@ export default function CreateDocumentationPage() {
           />
 
           {coverImage && (
-            <img src={coverImage} className="mt-2 w-40 rounded" />
+            <Image
+              src={coverImage}
+              alt="Pratinjau sampul dokumentasi"
+              width={160}
+              height={160}
+              className="mt-2 w-40 h-auto rounded"
+            />
           )}
         </div>
 
@@ -131,7 +138,13 @@ export default function CreateDocumentationPage() {
           <div className="flex flex-wrap gap-2 mt-2">
             {images.map((img, index) => (
               <div key={index} className="relative">
-                <img src={img} className="w-24 h-24 object-cover rounded" />
+                <Image
+                  src={img}
+                  alt={`Pratinjau foto galeri ${index + 1}`}
+                  width={96}
+                  height={96}
+                  className="w-24 h-24 object-cover rounded"
+                />
 
                 <button
                   onClick={() => handleRemoveImage(index)}
