@@ -114,6 +114,7 @@ export default function CreateArtikelPage() {
           <option>Mas Asa</option>
           <option>Tim Redaksi</option>
           <option>Guest Writer</option>
+          <option>PK PMII KOMNIVPAM</option>
         </select>
 
         <textarea
