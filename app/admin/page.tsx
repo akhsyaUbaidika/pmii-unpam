@@ -2,8 +2,15 @@
 
 import { useEffect, useState } from "react";
 
+type ArticleRow = {
+  id: number;
+  title: string;
+  slug: string;
+  createdAt: string;
+};
+
 export default function AdminDashboard() {
-  const [articles, setArticles] = useState<any[]>([]);
+  const [articles, setArticles] = useState<ArticleRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

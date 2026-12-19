@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import ImageUploader from "@/components/admin/ImageUploader";
 
 export default function CreateArtikelPage() {
@@ -133,9 +134,12 @@ export default function CreateArtikelPage() {
           />
 
           {imageUrl && (
-            <img
+            <Image
               src={imageUrl}
-              className="mt-3 w-40 rounded"
+              alt="Pratinjau sampul artikel"
+              width={160}
+              height={160}
+              className="mt-3 w-40 h-auto rounded"
             />
           )}
         </div>

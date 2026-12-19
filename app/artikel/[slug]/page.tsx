@@ -1,156 +1,42 @@
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
-import BackButton from "@/components/BackButton";
-import type { Metadata } from "next";
-import Image from "next/image";
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-
-  const host = "https://pmiiunpam.com";
-
-  try {
-    const res = await fetch(`${host}/api/articles/${slug}`, {
-      next: { revalidate: 60 },
-    });
-
-    if (!res.ok) {
-      return {
-        title: "Artikel tidak ditemukan",
-      };
-    }
-
-    const article = await res.json();
-
-    return {
-      title: article.title,
-      description: article.excerpt,
-      openGraph: {
-        title: article.title,
-        description: article.excerpt,
-        url: `${host}/artikel/${slug}`,
-        images: [
-          {
-            url: article.image,
-          },
-        ],
-      },
-    };
-  } catch {
-    return {
-      title: "Error",
-    };
-  }
-}
+import Link from "next/link";
+import { Arrow, Photo, ReadingText } from "@/components/Editorial";
+import { getArticle } from "@/lib/content";
+import { publicationMeta } from "@/lib/publication";
 
 export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ slug: string }> };
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-type Article = {
-  id: number;
-  title: string;
-  excerpt: string;
-  content: string;
-  image: string;
-  category: string;
-  slug: string;
-  authorName: string;
-  publishedAt: string;
-};
-
-async function getArticle(slug: string): Promise<Article | null> {
-  try {
-    const host = (await headers()).get("host");
-
-    if (!host) {
-      console.error("Host tidak ditemukan");
-      return null;
-    }
-
-    const res = await fetch(`https://${host}/api/articles/${slug}`, {
-      // cache: "no-store",
-      next: { revalidate: 60 }
-    });
-
-    if (!res.ok) {
-      console.error("Fetch article gagal:", res.status);
-      return null;
-    }
-
-    return res.json();
-  } catch (err) {
-    console.error("Fetch error:", err);
-    return null;
-  }
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const item = await getArticle(slug);
+  if (!item) return { title: "Artikel tidak ditemukan" };
+  return publicationMeta("/artikel/" + encodeURIComponent(item.slug), item.title,
+    item.excerpt, item.image, "article");
 }
 
 export default async function DetailArtikel({ params }: Props) {
-  const { slug } = await params; // 🔥 WAJIB karena Promise
+  const { slug } = await params;
+  const item = await getArticle(slug);
+  if (!item) notFound();
 
-  console.log("SLUG:", slug);
+  return <article className="wrap detail">
+    <Link href="/artikel" className="textLink"><Arrow back/>Semua artikel</Link>
+    <header>
+      <p className="kicker">{item.category}</p>
+      <h1>{item.title}</h1>
+      {item.excerpt && <p className="standfirst">{item.excerpt}</p>}
+      <p className="byline">Oleh <strong>{item.authorName}</strong>
+        <time dateTime={item.publishedAt.toISOString()}>
+          {item.publishedAt.toLocaleDateString("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" })}
+        </time>
+      </p>
+    </header>
+    {item.image && <a href={item.image} aria-label="Buka gambar sampul ukuran asli">
+      <Photo src={item.image} alt={item.title} lead full/>
+    </a>}
+    <ReadingText content={item.content}/>
 
-  if (!slug) {
-    console.error("Slug undefined!");
-    return notFound();
-  }
-
-  const article = await getArticle(slug);
-
-  if (!article) return notFound();
-
-  return (
-    <main className="bg-white pt-28 pb-20">
-      <div className="max-w-3xl mx-auto px-6">
-
-        <BackButton />
-
-        {/* <img
-          src={
-            article.image && article.image.startsWith("http")
-              ? article.image
-              : "/placeholder.jpg"
-          }
-          className="rounded-2xl mb-8 w-full"
-          alt={article.title}
-        /> */}
-
-        <Image
-          src={
-            article.image && article.image.startsWith("http")
-              ? article.image
-              : "/placeholder.jpg"
-          }
-          alt={article.title}
-          width={800}
-          height={500}
-          className="rounded-2xl mb-8 w-full"
-        />
-
-        <h1 className="text-4xl font-bold">
-          {article.title}
-        </h1>
-        <h2 className="text-3xl text-gray-500 mt-2">
-          {article.excerpt}
-        </h2>
-        <p className="text-sm text-gray-500 mt-2">
-          Oleh {article.authorName} •{" "}
-          {new Date(article.publishedAt).toLocaleDateString("id-ID")}
-        </p>
-
-        <div className="mt-4">
-          <span className="bg-yellow-400 px-3 py-1 rounded-full text-xs font-semibold">
-            {article.category}
-          </span>
-        </div>
-
-        <article className="mt-8 text-gray-700 whitespace-pre-line text-justify">
-          {article.content}
-        </article>
-
-      </div>
-    </main>
-  );
+    <Link className="textLink" href="/artikel"><Arrow back/>Kembali ke daftar artikel</Link>
+  </article>;
 }

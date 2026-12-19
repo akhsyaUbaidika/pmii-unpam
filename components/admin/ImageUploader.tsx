@@ -19,7 +19,7 @@ export default function ImageUploader({ token, onUploaded }: Props) {
       setLoading(true);
       const url = await uploadImage(file, token);
       onUploaded(url);
-    } catch (err) {
+    } catch {
       alert("Upload gagal");
     } finally {
       setLoading(false);
